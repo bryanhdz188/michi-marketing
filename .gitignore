@@ -9,3 +9,6 @@ npm-debug.log*
 .env.production.local
 .DS_Store
 coverage
+/dist/
+.vinext/
+.wrangler/
