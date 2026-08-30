@@ -1,0 +1,3 @@
+import {NextResponse} from 'next/server';import {z} from 'zod';
+const schema=z.object({name:z.string().min(2),email:z.string().email(),company:z.string().optional(),whatsapp:z.string().optional(),service:z.string().optional(),budget:z.string().optional(),message:z.string().min(10)});
+export async function POST(req:Request){try{const lead=schema.parse(await req.json());/* Integration point: persist `lead` with a server-only Supabase client. */console.info('Validated lead received',{...lead,email:'[redacted]'});return NextResponse.json({ok:true},{status:201})}catch{return NextResponse.json({ok:false,error:'Datos inválidos'},{status:400})}}

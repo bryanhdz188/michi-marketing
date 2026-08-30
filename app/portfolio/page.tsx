@@ -1,0 +1,2 @@
+import {PortfolioShowcase} from '@/components/portfolio-showcase';
+export default function Portfolio(){return <main><section className="page-hero portfolio-hero"><span className="eyebrow">TRABAJO CONCEPTUAL</span><h1>Ideas que parecen listas para salir al mundo.</h1><p>Construimos casos demostrativos completos para enseñarte cómo pensamos una marca, una campaña y sus resultados.</p></section><section className="section"><PortfolioShowcase/></section></main>}

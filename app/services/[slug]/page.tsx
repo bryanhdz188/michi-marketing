@@ -1,0 +1,3 @@
+import {notFound} from 'next/navigation';import {services,serviceBySlug} from '@/data/services';import {specializedAreas} from '@/data/specialized';import {SpecializedPage} from '@/components/specialized-page';import {GenericServicePage} from '@/components/generic-service-page';
+export function generateStaticParams(){return [...new Set([...services.map(s=>s.slug),...Object.keys(specializedAreas)])].map(slug=>({slug}))}
+export default async function ServicePage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const special=specializedAreas[slug];if(special)return <SpecializedPage area={special}/>;const s=serviceBySlug(slug);if(!s)notFound();return <GenericServicePage service={s}/>}
