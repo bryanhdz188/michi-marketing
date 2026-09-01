@@ -1,4 +1,6 @@
-import Image from 'next/image';import Link from 'next/link';import type {SpecializedArea} from '@/data/specialized';
+﻿import Image from 'next/image';
+import Link from 'next/link';
+import type { SpecializedArea } from '@/data/specialized';
 
 const getFinancing = (amount: string, months: number) => {
   const cleaned = Number((amount || '').replace(/[^\d]/g, '')) || 0;
@@ -6,10 +8,119 @@ const getFinancing = (amount: string, months: number) => {
   return `$${Math.round(cleaned / months).toLocaleString('es-MX')}`;
 };
 
-const getMonthlyPlanFromCash = (amount: string) => {
+const getMonthlyPlanValue = (amount: string, percentage = 0.1) => {
   const cleaned = Number((amount || '').replace(/[^\d]/g, '')) || 0;
   if (!cleaned) return '$0';
-  return `$${Math.round(cleaned * 0.1).toLocaleString('es-MX')}`;
+  return `$${Math.round(cleaned * percentage).toLocaleString('es-MX')}`;
 };
 
-export function SpecializedPage({area}:{area:SpecializedArea}){const showFinancing=!['content'].includes(area.slug);const getInstallationFee=(name:string)=>{const n=name.toLowerCase();if(n.includes('ia')||n.includes('agente')||n.includes('saa')||n.includes('sistema')||n.includes('empresa'))return '$6,900';if(n.includes('móvil')||n.includes('web')||n.includes('catálogo'))return '$5,900';if(n.includes('prototipo')||n.includes('diagnóstico'))return '$2,900';return '$3,900';};return <main><section className="special-hero" style={{background:area.color}}><div className="special-copy"><span className="eyebrow">{area.kicker}</span><h1>{area.title}</h1><p>{area.description}</p><Link className="pill dark" href={'/contact?service='+encodeURIComponent(area.kicker)}>Cotizar solución →</Link></div><div className="special-image"><Image src={area.image} alt={area.imageAlt} fill priority sizes="(max-width: 900px) 100vw, 55vw"/></div></section><section className="section"><div className="section-head"><div><span className="eyebrow">SEIS FORMAS DE EMPEZAR</span><h2>Elige lo que<br/>necesitas hoy.</h2></div><p>Cada solución tiene un punto de partida claro. Puedes contratarla como proyecto o elegir una modalidad mensual administrada.</p></div><div style={{margin:'0 0 22px',padding:'12px 16px',borderRadius:'12px',background:'rgba(0,0,0,.04)',fontSize:14,color:'#3d3d3d'}}><strong>Nota:</strong> Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto.</div><div className="offer-grid">{area.offers.map((o,i)=><article className="offer-card" key={o.name}><span className="offer-index">0{i+1}</span><h3>{o.name}</h3><div className="cash-price"><small>PAGO DE CONTADO</small><strong>{o.price} <i>MXN</i></strong></div>{i < 3 ? <div className="cash-price" style={{marginTop:8}}><small>INSTALACIÓN</small><strong>No incluida</strong></div> : <div className="cash-price" style={{marginTop:8}}><small>INSTALACIÓN</small><strong>Incluida</strong></div>}<p>{o.description}</p><h4>¿Qué incluye?</h4><ul>{o.includes.map(x=><li key={x}>✓ {x}</li>)}</ul>{o.monthly?<div className="monthly-option" style={{background:'#f5f3ff',border:'1px solid rgba(100,86,170,.25)'}}>{showFinancing&&[6,12,24].map(months=><div key={months} className="monthly-finance" style={{padding:'10px 12px',borderRadius:'12px',background:'rgba(255,255,255,.6)',border:'1px solid rgba(100,86,170,.18)',display:'flex',justifyContent:'space-between',alignItems:'center',gap:'12px'}}><small style={{fontSize:'10px',letterSpacing:'.12em',textTransform:'uppercase',fontWeight:700,color:'#5f4fa8'}}>{months} meses sin intereses</small><strong style={{fontSize:'16px'}}>{getFinancing(o.price, months)} <small style={{fontSize:'10px'}}>MXN</small></strong></div>)}<div className="cash-price" style={{marginTop:10}}><small>PLAN MENSUAL</small><strong>{getMonthlyPlanFromCash(o.price)} <i>MXN</i></strong></div><ul>{o.monthlyIncludes?.map(x=><li key={x}>• {x}</li>)}</ul>{showFinancing&&<small className="ownership-note">La funcionalidad se entrega bajo operación y soporte mensual; no se lleva el software como propiedad del cliente.</small>}<Link className="pill dark" href={'/contact?monthly='+encodeURIComponent(o.name)}>Quiero plan mensual →</Link></div>:<div className="monthly-option unavailable"><span>MODALIDAD ÚNICA</span><b>Solo pago por proyecto</b><small>El prototipo es un entregable propio y no forma parte de los planes mensuales.</small></div>}<Link className="cash-link" href={'/contact?service='+encodeURIComponent(o.name)}>Cotizar de contado →</Link></article>)}</div></section><section className="updates-strip"><div><span className="eyebrow">SIEMPRE AL DÍA</span><h2>Tu marca no se queda atrás.</h2></div><p>{area.updateText}</p></section><section className="special-price"><div><span className="eyebrow">PRECIO Y CONTINUIDAD</span><h2>Proyecto o evolución mensual.</h2></div><div><p>El pago de contado entrega el alcance acordado. El plan mensual reduce la inversión inicial mediante una solución administrada; el precio definitivo se conversa según usuarios, volumen, integraciones y soporte.</p><Link className="pill light" href="/pricing">Comparar todos los planes →</Link></div></section></main>}
+const getOfferMonthlyValue = (areaSlug: string, amount: string, fallback?: string) => {
+  if (areaSlug === 'software-talleres') return getMonthlyPlanValue(amount, 0.05);
+  if (areaSlug === 'software-tiendas' && fallback) return fallback;
+  return fallback || getMonthlyPlanValue(amount);
+};
+
+const monthlyPlanNotice = 'Mensualmente el plan no otorga la plataforma; solo funciona mensual.';
+
+export function SpecializedPage({ area }: { area: SpecializedArea }) {
+  const showFinancing = !['content'].includes(area.slug);
+
+  const getInstallationFee = (planName: string) => {
+    const name = planName.toLowerCase();
+    if (name.includes('ia') || name.includes('agente') || name.includes('saa') || name.includes('sistema') || name.includes('empresa')) return '$6,900';
+    if (name.includes('móvil') || name.includes('web') || name.includes('catálogo')) return '$5,900';
+    if (name.includes('prototipo') || name.includes('diagnóstico')) return '$2,900';
+    return '$3,900';
+  };
+
+  return (
+    <main>
+      <section className="special-hero" style={{ background: area.color }}>
+        <div className="special-copy">
+          <span className="eyebrow">{area.kicker}</span>
+          <h1>{area.title}</h1>
+          <p>{area.description}</p>
+          <Link className="pill dark" href={'/contact?service=' + encodeURIComponent(area.kicker)}>
+            Cotizar solución →
+          </Link>
+        </div>
+        <div className="special-image">
+          <Image src={area.image} alt={area.imageAlt} fill priority sizes="(max-width: 900px) 100vw, 55vw" />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">SEIS FORMAS DE EMPEZAR</span>
+            <h2>Elige lo que<br />necesitas hoy.</h2>
+          </div>
+          <p>Cada solución tiene un punto de partida claro. Puedes contratarla como proyecto o elegir una modalidad mensual administrada.</p>
+        </div>
+
+        <div style={{ margin: '0 0 22px', padding: '12px 16px', borderRadius: '12px', background: 'rgba(0,0,0,.04)', fontSize: 14, color: '#3d3d3d' }}>
+          <strong>Nota:</strong> Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto.
+        </div>
+      </section>
+
+      <div className="offer-grid">
+        {area.offers.map((offer, index) => (
+          <article className="offer-card" key={offer.name}>
+            <span className="offer-index">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{offer.name}</h3>
+
+            <div className="cash-price">
+              <small>PAGO DE CONTADO</small>
+              <strong>{offer.price} <i>MXN</i></strong>
+            </div>
+
+            <div className="cash-price" style={{ marginTop: 8 }}>
+              <small>INSTALACIÓN</small>
+              <strong>{index < 3 ? 'No incluida' : getInstallationFee(offer.name)}</strong>
+            </div>
+
+            {showFinancing && (
+              <>
+                <div className="monthly-option">
+                  <span>6 meses sin intereses</span>
+                  <b>{getFinancing(offer.price, 6)} <small>MXN</small></b>
+                </div>
+                <div className="monthly-option">
+                  <span>12 meses sin intereses</span>
+                  <b>{getFinancing(offer.price, 12)} <small>MXN</small></b>
+                </div>
+                <div className="monthly-option">
+                  <span>24 meses sin intereses</span>
+                  <b>{getFinancing(offer.price, 24)} <small>MXN</small></b>
+                </div>
+              </>
+            )}
+
+            <p>{offer.description}</p>
+
+            <ul>
+              {offer.includes.map((item) => (
+                <li key={item}>• {item}</li>
+              ))}
+            </ul>
+
+            {offer.monthly && (
+              <div className="monthly-option unavailable">
+                <span>PLAN MENSUAL</span>
+                <b>{getOfferMonthlyValue(area.slug, offer.price, offer.monthly)} <small>MXN</small></b>
+                <small style={{ display: 'block', marginTop: 8, color: '#5f5f5f', lineHeight: 1.5 }}>{monthlyPlanNotice}</small>
+              </div>
+            )}
+
+            <Link
+              className="pill dark cash-link"
+              href={'/contact?service=' + encodeURIComponent(area.kicker) + '&plan=' + encodeURIComponent(offer.name)}
+            >
+              Cotizar ahora
+            </Link>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

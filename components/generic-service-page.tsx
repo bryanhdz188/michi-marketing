@@ -197,6 +197,29 @@ const bundlePlans: Record<string, {
       items: ['Segmentación', 'Creative testing', 'Dashboard', 'CRO', 'Estrategia', 'Soporte prioritario']
     }
   ],
+  'influencer-marketing': [
+    {
+      title: 'Starter',
+      price: '$11,900',
+      monthly: '$4,900',
+      description: 'Búsqueda y coordinación básica con 2-3 creators para darle arranque a la campaña.',
+      items: ['Selección de creators', 'Brief inicial', 'Coordinación', 'Seguimiento básico', 'Reporte de resultados', 'Ajustes simples']
+    },
+    {
+      title: 'Sistema interno Pro',
+      price: '$21,900',
+      monthly: '$9,900',
+      description: 'Estrategia con creators, briefs, gestión y reporting para campañas más contundentes.',
+      items: ['Estrategia de creators', 'Briefs y contenido', 'Gestión de producción', 'Reportes de resultados', 'Optimización', 'Soporte activo']
+    },
+    {
+      title: 'Scale',
+      price: '$44,900',
+      monthly: '$18,900',
+      description: 'Campaña de expansión con múltiples creadores, UGC y contenido de prueba para escalar.',
+      items: ['Múltiples creators', 'UGC y pruebas', 'Expansión de campaña', 'Analítica', 'Operación de contenido', 'Escalamiento continuo']
+    }
+  ],
   seo: [
     {
       title: 'SEO base',
@@ -308,20 +331,31 @@ export function GenericServicePage({ service: s }: { service: Service }) {
     { title: 'Plataforma Web', price: '$249,900', monthly: '$49,900', note: 'Producto web completo con catalogo, carrito, administración, integraciones y escalabilidad para operación real.' }
   ];
 
+  const defaultSoftwareCards = [
+    { title: 'Starter', price: '$18,900', monthly: '$4,900', note: 'Solución esencial para poner en marcha un primer flujo funcional.' },
+    { title: 'Pro', price: '$29,900', monthly: '$7,900', note: 'Más alcance, más automatización y mejor control operativo.' },
+    { title: 'Growth', price: '$44,900', monthly: '$12,900', note: 'Ajuste para crecimiento con más procesos y mejor seguimiento.' },
+    { title: 'Scale', price: '$69,900', monthly: '$18,900', note: 'Sistema sólido para operación con más volumen y escalabilidad.' },
+    { title: 'Enterprise', price: '$99,900', monthly: '$24,900', note: 'Solución para negocios con criticidad, varios procesos y más integración.' },
+    { title: 'Premium', price: '$149,900', monthly: '$39,900', note: 'Ecosistema completo, productividad y operación a nivel empresarial.' }
+  ];
+
+  const isSoftwareService = ['custom-software', 'web-development', 'automation', 'artificial-intelligence'].includes(s.slug);
+
   const cards = s.slug === 'web-development'
     ? webDevelopmentTiers
     : s.slug === 'custom-software'
       ? [
-        packageData.starter,
-        packageData.pro,
-        {
-          title: 'Plan mensual',
-          price: 'Sin app',
-          monthly: packageData.scale.monthly,
-          note: 'No incluye la app ni el sistema; solo se paga mensualmente por operación, soporte y evolución continua del servicio.'
-        }
+        { title: 'Prototipo UX/UI', price: '$14,900', monthly: '$4,900', note: 'Valida la idea antes de invertir en el desarrollo completo.' },
+        { title: 'App web', price: '$49,900', monthly: '$9,900', note: 'Plataforma responsive accesible desde cualquier navegador.' },
+        { title: 'Catálogo inteligente', price: '$39,900', monthly: '$7,900', note: 'Catálogo conectado para vender, recomendar y cotizar automáticamente.' },
+        { title: 'Sistema interno', price: '$59,900', monthly: '$12,900', note: 'Digitaliza operaciones, áreas, clientes y documentos.' },
+        { title: 'App móvil', price: '$69,900', monthly: '$14,900', note: 'Aplicación para iOS y Android con una sola base tecnológica.' },
+        { title: 'SaaS o plataforma', price: '$99,900', monthly: '$19,900', note: 'Producto escalable con cuentas, planes y pagos recurrentes.' }
       ]
-      : [packageData.starter, packageData.pro, packageData.scale];
+      : isSoftwareService
+        ? defaultSoftwareCards
+        : [packageData.starter, packageData.pro, packageData.scale];
 
   const formatPriceValue = (amount: string, add: number) => {
     const cleaned = Number((amount || '').replace(/[^\d]/g, '')) || 0;
@@ -337,9 +371,17 @@ export function GenericServicePage({ service: s }: { service: Service }) {
     return '$2,900';
   };
 
-  const isMarketingService = !['custom-software', 'web-development'].includes(s.slug);
-  const showFinancing = s.slug === 'custom-software' || s.slug === 'web-development';
-  const showInstallation = !isMarketingService;
+  const getMonthlyPlanValue = (amount: string) => {
+    const cleaned = Number((amount || '').replace(/[^\d]/g, '')) || 0;
+    if (!cleaned) return '$0';
+    return `$${Math.round(cleaned * 0.1).toLocaleString('es-MX')}`;
+  };
+
+  const monthlyPlanNotice = 'Mensualmente el plan no otorga la plataforma; solo funciona mensual.';
+
+  const isMarketingService = !isSoftwareService;
+  const showFinancing = isSoftwareService;
+  const showInstallation = isSoftwareService;
   const getFinancingAmount = (amount: string, months: number) => {
     const cleaned = Number((amount || '').replace(/[^\d]/g, '')) || 0;
     if (!cleaned) return '$0';
@@ -370,48 +412,40 @@ export function GenericServicePage({ service: s }: { service: Service }) {
     }
   ];
 
-  const displayCards = [
-    ...cards,
-    ...serviceBundles.slice(0, 3).map((bundle, index) => ({
-      title: bundle.title,
-      price: formatPriceValue(bundle.price, (index + 1) * 6500),
-      monthly: formatPriceValue(bundle.monthly, (index + 1) * 1800),
-      note: bundle.description
-    }))
-  ];
+  const displayCards = cards;
 
   const contentPackages = {
     fotografia: [
-      { title: 'Kit visual básico', price: '$5,900', monthly: '$5,900', note: 'Ideal para empezar con una identidad visual clara y publicaciones profesionales.', items: ['10 fotografías editadas', '3 reel clips', 'Entrega digital', 'Guía de uso', 'Diseño básico', 'Retoque'] },
-      { title: 'Catálogo comercial', price: '$8,900', monthly: '$8,900', note: 'Para ecommerce o marca que necesita mostrar productos con calidad comercial.', items: ['15 productos', '2 tomas por producto', 'Fondo limpio', 'Retocadas', 'Formato web', 'Entrega rápida'] },
-      { title: 'Contenido mensual', price: '$14,900', monthly: '$14,900', note: 'Producción reiterada para mantener tu feed activo y vender más.', items: ['20 fotos', '8 cortes verticales', 'Planeación mensual', 'Retoque', 'Edición', 'Múltiples formatos'] },
-      { title: 'Producto premium', price: '$19,900', monthly: '$19,900', note: 'Ideal para marcas con catálogo más amplio y mayor necesidad de volumen visual.', items: ['30 productos', 'Fotografía comercial', 'Set de fondos', 'Retoque avanzado', 'Entrega en lote', 'Catálogo listo'] },
-      { title: 'Campaña visual', price: '$29,900', monthly: '$29,900', note: 'Diseño y rodaje pensado para lanzamiento, promociones y campañas con impacto.', items: ['Concepto visual', 'Producción', 'Fotografía', 'Edición', 'Quick turnaround', 'Piezas para redes'] },
-      { title: 'Brand content scale', price: '$49,900', monthly: '$49,900', note: 'Estrategia visual completa para marca con alto volumen y presencia profesional.', items: ['Plan editorial', 'Sesiones', 'Producción', 'Retoque', 'Entregables web', 'Soporte estratégico'] }
+      { title: 'Kit visual básico', price: '$1,200', monthly: '$1,200', note: 'Ideal para empezar con una identidad visual clara y publicaciones profesionales.', items: ['10 fotografías editadas', '3 reel clips', 'Entrega digital', 'Guía de uso', 'Diseño básico', 'Retoque'] },
+      { title: 'Catálogo comercial', price: '$1,800', monthly: '$1,800', note: 'Para ecommerce o marca que necesita mostrar productos con calidad comercial.', items: ['15 productos', '2 tomas por producto', 'Fondo limpio', 'Retocadas', 'Formato web', 'Entrega rápida'] },
+      { title: 'Contenido mensual', price: '$2,600', monthly: '$2,600', note: 'Producción reiterada para mantener tu feed activo y vender más.', items: ['20 fotos', '8 cortes verticales', 'Planeación mensual', 'Retoque', 'Edición', 'Múltiples formatos'] },
+      { title: 'Producto premium', price: '$3,700', monthly: '$3,700', note: 'Ideal para marcas con catálogo más amplio y mayor necesidad de volumen visual.', items: ['30 productos', 'Fotografía comercial', 'Set de fondos', 'Retoque avanzado', 'Entrega en lote', 'Catálogo listo'] },
+      { title: 'Campaña visual', price: '$5,400', monthly: '$5,400', note: 'Diseño y rodaje pensado para lanzamiento, promociones y campañas con impacto.', items: ['Concepto visual', 'Producción', 'Fotografía', 'Edición', 'Quick turnaround', 'Piezas para redes'] },
+      { title: 'Brand content scale', price: '$8,200', monthly: '$8,200', note: 'Estrategia visual completa para marca con alto volumen y presencia profesional.', items: ['Plan editorial', 'Sesiones', 'Producción', 'Retoque', 'Entregables web', 'Soporte estratégico'] }
     ],
     video: [
-      { title: 'Reels starter', price: '$8,900', monthly: '$8,900', note: 'Para empezar con contenido dinámico y sencillo para redes sociales.', items: ['4 reels', 'Guion', 'Edición', 'Formato vertical', 'Audio', 'Entrega'] },
-      { title: 'Video productivo', price: '$12,900', monthly: '$12,900', note: 'Más piezas, mejor producción y una narrativa para viralizar y vender.', items: ['6 videos', 'Dirección', 'Grabación', 'Edición', 'Textos', 'Versión final'] },
-      { title: 'Video corporativo', price: '$19,900', monthly: '$19,900', note: 'Presenta a tu negocio, equipo, proceso o producto con un mensaje claro.', items: ['Concepto', 'Guion', 'Grabación', 'Montaje', 'Versiones', 'Entrega'] },
-      { title: 'Contenido mensual video', price: '$29,900', monthly: '$29,900', note: 'Volumen constante para mantener canales activos con contenido de video.', items: ['8 vídeos', 'Storytelling', 'Edición', 'Cortes para redes', 'Subtítulos', 'Reporte'] },
-      { title: 'Campaña video', price: '$49,900', monthly: '$49,900', note: 'Diseño de una campaña con foco en conversión, tráfico o reconocimiento.', items: ['Concepto de campaña', 'Video principal', 'Variantes', 'Música', 'Edición final', 'Entrega multiformato'] },
-      { title: 'Video scale', price: '$79,900', monthly: '$79,900', note: 'Producción de alto impacto para marca con presencia fuerte y etapas de crecimiento.', items: ['Plan editorial', 'Producción', 'Múltiples piezas', 'Edición premium', 'Feedback', 'Soporte creativo'] }
+      { title: 'Reels starter', price: '$1,400', monthly: '$1,400', note: 'Para empezar con contenido dinámico y sencillo para redes sociales.', items: ['4 reels', 'Guion', 'Edición', 'Formato vertical', 'Audio', 'Entrega'] },
+      { title: 'Video productivo', price: '$2,300', monthly: '$2,300', note: 'Más piezas, mejor producción y una narrativa para viralizar y vender.', items: ['6 videos', 'Dirección', 'Grabación', 'Edición', 'Textos', 'Versión final'] },
+      { title: 'Video corporativo', price: '$3,300', monthly: '$3,300', note: 'Presenta a tu negocio, equipo, proceso o producto con un mensaje claro.', items: ['Concepto', 'Guion', 'Grabación', 'Montaje', 'Versiones', 'Entrega'] },
+      { title: 'Contenido mensual video', price: '$4,700', monthly: '$4,700', note: 'Volumen constante para mantener canales activos con contenido de video.', items: ['8 vídeos', 'Storytelling', 'Edición', 'Cortes para redes', 'Subtítulos', 'Reporte'] },
+      { title: 'Campaña video', price: '$6,900', monthly: '$6,900', note: 'Diseño de una campaña con foco en conversión, tráfico o reconocimiento.', items: ['Concepto de campaña', 'Video principal', 'Variantes', 'Música', 'Edición final', 'Entrega multiformato'] },
+      { title: 'Video scale', price: '$9,800', monthly: '$9,800', note: 'Producción de alto impacto para marca con presencia fuerte y etapas de crecimiento.', items: ['Plan editorial', 'Producción', 'Múltiples piezas', 'Edición premium', 'Feedback', 'Soporte creativo'] }
     ],
     catalogo: [
-      { title: 'Catalogo Starter', price: '$9,900', monthly: '$9,900', note: 'Base para mostrar tu catálogo con mejor presentación visual y orden comercial.', items: ['Hasta 25 productos', 'Diseño de catalogo', 'Formato web', 'Imágenes base', 'Orden por categorías', 'Entrega digital'] },
-      { title: 'Catalogo Pro', price: '$14,900', monthly: '$14,900', note: 'Más piezas, más categorías y estructura pensada para vender en redes y web.', items: ['Hasta 60 productos', 'Categorías', 'Fichas de producto', 'Imágenes optimizadas', 'Diseño premium', 'Entregable listo'] },
-      { title: 'Catalogo mensual', price: '$21,900', monthly: '$21,900', note: 'Actualización constante para seguir vendiendo con productos nuevos y mejor presentación.', items: ['Actualización mensual', 'Hasta 100 productos', 'Diseño de catálogo', 'Bajo demanda', 'Edición visual', 'Soporte'] },
-      { title: 'Catalogo ecommerce', price: '$34,900', monthly: '$34,900', note: 'Ideal para negocios con catálogo amplio y necesidad de vender por internet.', items: ['Catálogo ecommerce', 'Productos con variantes', 'Diseño comercial', 'Optimización visual', 'Arquitectura clara', 'Entrega final'] },
-      { title: 'Catalogo campaña', price: '$49,900', monthly: '$49,900', note: 'Catalizador visual para lanzamiento, promocionales y venta por temporada.', items: ['Catálogo completo', 'Campañas visuales', 'Diseño editorial', 'Producción fotográfica', 'Piezas multiformato', 'Entrega en lote'] },
-      { title: 'Catalogo scale', price: '$69,900', monthly: '$69,900', note: 'Sistema visual para marcas con volumen y operación comercial más compleja.', items: ['Catálogo completo', 'Más de 150 productos', 'Actualización mensual', 'Estructura comercial', 'Soporte estratégico', 'Entrega profesional'] }
+      { title: 'Catalogo Starter', price: '$1,600', monthly: '$1,600', note: 'Base para mostrar tu catálogo con mejor presentación visual y orden comercial.', items: ['Hasta 25 productos', 'Diseño de catalogo', 'Formato web', 'Imágenes base', 'Orden por categorías', 'Entrega digital'] },
+      { title: 'Catalogo Pro', price: '$2,300', monthly: '$2,300', note: 'Más piezas, más categorías y estructura pensada para vender en redes y web.', items: ['Hasta 60 productos', 'Categorías', 'Fichas de producto', 'Imágenes optimizadas', 'Diseño premium', 'Entregable listo'] },
+      { title: 'Catalogo mensual', price: '$3,400', monthly: '$3,400', note: 'Actualización constante para seguir vendiendo con productos nuevos y mejor presentación.', items: ['Actualización mensual', 'Hasta 100 productos', 'Diseño de catálogo', 'Bajo demanda', 'Edición visual', 'Soporte'] },
+      { title: 'Catalogo ecommerce', price: '$4,900', monthly: '$4,900', note: 'Ideal para negocios con catálogo amplio y necesidad de vender por internet.', items: ['Catálogo ecommerce', 'Productos con variantes', 'Diseño comercial', 'Optimización visual', 'Arquitectura clara', 'Entrega final'] },
+      { title: 'Catalogo campaña', price: '$7,200', monthly: '$7,200', note: 'Catalizador visual para lanzamiento, promocionales y venta por temporada.', items: ['Catálogo completo', 'Campañas visuales', 'Diseño editorial', 'Producción fotográfica', 'Piezas multiformato', 'Entrega en lote'] },
+      { title: 'Catalogo scale', price: '$10,500', monthly: '$10,500', note: 'Sistema visual para marcas con volumen y operación comercial más compleja.', items: ['Catálogo completo', 'Más de 150 productos', 'Actualización mensual', 'Estructura comercial', 'Soporte estratégico', 'Entrega profesional'] }
     ],
     ambos: [
-      { title: 'Starter combo', price: '$12,900', monthly: '$12,900', note: 'Solución base para marcas que necesitan contenido visual y video desde el inicio.', items: ['8 fotos', '4 videos', 'Retoque', 'Edición', 'Entregables', 'Planeación'] },
-      { title: 'Combo crecimiento', price: '$19,900', monthly: '$19,900', note: 'Paquete pensado para marcas que necesitan presencia constante y mejor contenido comercial.', items: ['12 fotos', '6 videos', 'Dirección', 'Edición', 'Cortes', 'Archivos finales'] },
-      { title: 'Combo mensual', price: '$29,900', monthly: '$29,900', note: 'Ejecución repetida para mantener contenido y atención constantes.', items: ['20 fotos', '8 videos', 'Plan editorial', 'Retoque', 'Entregables', 'Soporte'] },
-      { title: 'Combo premium', price: '$39,900', monthly: '$39,900', note: 'Más piezas, más variedad y mayor capacidad para lanzar campañas y vender.', items: ['25 fotos', '10 videos', 'Shooting', 'Postproducción', 'Piezas sociales', 'Versión adaptada'] },
-      { title: 'Combo campaña', price: '$69,900', monthly: '$69,900', note: 'Contenido integral para campaña con alcance, estrategia y ventas.', items: ['Concepto', 'Fotos', 'Video', 'Edición', 'Campaign kit', 'Multiformato'] },
-      { title: 'Combo scale', price: '$99,900', monthly: '$99,900', note: 'Sistema completo para marcas con volumen, crecimiento y necesidad de presencia sólida.', items: ['Plan anual', 'Producción continua', 'Retoque', 'Edición premium', 'Piezas multicanal', 'Soporte estratégico'] }
+      { title: 'Starter combo', price: '$2,100', monthly: '$2,100', note: 'Solución base para marcas que necesitan contenido visual y video desde el inicio.', items: ['8 fotos', '4 videos', 'Retoque', 'Edición', 'Entregables', 'Planeación'] },
+      { title: 'Combo crecimiento', price: '$3,300', monthly: '$3,300', note: 'Paquete pensado para marcas que necesitan presencia constante y mejor contenido comercial.', items: ['12 fotos', '6 videos', 'Dirección', 'Edición', 'Cortes', 'Archivos finales'] },
+      { title: 'Combo mensual', price: '$4,800', monthly: '$4,800', note: 'Ejecución repetida para mantener contenido y atención constantes.', items: ['20 fotos', '8 videos', 'Plan editorial', 'Retoque', 'Entregables', 'Soporte'] },
+      { title: 'Combo premium', price: '$6,600', monthly: '$6,600', note: 'Más piezas, más variedad y mayor capacidad para lanzar campañas y vender.', items: ['25 fotos', '10 videos', 'Shooting', 'Postproducción', 'Piezas sociales', 'Versión adaptada'] },
+      { title: 'Combo campaña', price: '$9,700', monthly: '$9,700', note: 'Contenido integral para campaña con alcance, estrategia y ventas.', items: ['Concepto', 'Fotos', 'Video', 'Edición', 'Campaign kit', 'Multiformato'] },
+      { title: 'Combo scale', price: '$13,800', monthly: '$13,800', note: 'Sistema completo para marcas con volumen, crecimiento y necesidad de presencia sólida.', items: ['Plan anual', 'Producción continua', 'Retoque', 'Edición premium', 'Piezas multicanal', 'Soporte estratégico'] }
     ]
   };
 
@@ -422,8 +456,8 @@ export function GenericServicePage({ service: s }: { service: Service }) {
         <h1>{s.headline}</h1>
         <p>{s.description}</p>
         <div className="service-start-price">
-          <small>{isMarketingService ? 'PLAN DESDE' : 'PROYECTOS DESDE'}</small>
-          <strong>{isMarketingService ? packageData.starter.monthly : packageData.starter.price} <i>MXN</i></strong>
+          <small>{isMarketingService ? 'DESDE' : 'PROYECTOS DESDE'}</small>
+          <strong>{isMarketingService ? packageData.starter.price : packageData.starter.price} <i>MXN</i></strong>
         </div>
         <div className="actions">
           <Link className="pill dark" href={'/contact?service=' + encodeURIComponent(s.title)}>Cotizar este servicio →</Link>
@@ -500,10 +534,12 @@ export function GenericServicePage({ service: s }: { service: Service }) {
                       <li key={item}>• {item}</li>
                     ))}
                   </ul>
-                  <div className="tier-monthly">
-                    <span>Mensual</span>
-                    <b>{tier.monthly} <small>MXN / mes</small></b>
-                  </div>
+                  {!isMarketingService && (
+                    <div className="tier-monthly">
+                      <span>Mensual</span>
+                      <b>{tier.monthly} <small>MXN / mes</small></b>
+                    </div>
+                  )}
                   <Link className={index === 1 ? 'pill dark' : 'pill ghost'} href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}>Seleccionar</Link>
                 </div>
               ))}
@@ -513,64 +549,130 @@ export function GenericServicePage({ service: s }: { service: Service }) {
       )}
 
       {s.slug !== 'content' && (
-        <section className="service-price-detail wide-tier-grid">
-          <div className="tier-header">
-            <span className="eyebrow">OPCIONES DE SERVICIO</span>
-            <h2>Elige tu nivel</h2>
-          </div>
-
-          {displayCards.map((tier, index) => (
-            <div key={`${tier.title}-${index}`} className={index === 1 || index === 4 ? 'tier-card featured' : 'tier-card'}>
-              <div className="tier-badge">{tier.title}</div>
-              <h3>{tier.title}</h3>
-              <strong>{isMarketingService ? tier.monthly : tier.price} <small>{isMarketingService ? 'MXN / mes' : 'MXN'}</small></strong>
-              {showInstallation && (index < 2 || (index >= 3 && index < 5) ? (
-                <div className="tier-monthly" style={{ marginTop: 10 }}>
-                  <span>Instalación + configuración inicial</span>
-                  <b>{getInstallationFee(tier.title)} <small>MXN</small></b>
-                </div>
-              ) : (
-                <div className="tier-monthly" style={{ marginTop: 10 }}>
-                  <span>Instalación + configuración inicial</span>
-                  <b>Incluida</b>
-                </div>
-              ))}
-              {showFinancing && <>
-                <div className="tier-monthly">
-                  <span>6 meses sin intereses</span>
-                  <b>{getFinancingAmount(tier.price, 6)} <small>MXN</small></b>
-                </div>
-                <div className="tier-monthly">
-                  <span>12 meses sin intereses</span>
-                  <b>{getFinancingAmount(tier.price, 12)} <small>MXN</small></b>
-                </div>
-                <div className="tier-monthly">
-                  <span>24 meses sin intereses</span>
-                  <b>{getFinancingAmount(tier.price, 24)} <small>MXN</small></b>
-                </div>
-              </>}
-              <p>{tier.note}</p>
-              {!isMarketingService && (
-                <div className="tier-monthly">
-                  <span>Mensual</span>
-                  <b>{tier.monthly} <small>MXN / mes</small></b>
-                </div>
-              )}
-              <Link
-                className={index === 1 || index === 4 ? 'pill dark' : 'pill ghost'}
-                href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}
-              >
-                Seleccionar
-              </Link>
+        isSoftwareService ? (
+          <section className="section">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">SEIS FORMAS DE EMPEZAR</span>
+                <h2>Elige lo que<br />necesitas hoy.</h2>
+              </div>
+              <p>Cada solución tiene un punto de partida claro. Puedes contratarla como proyecto o elegir una modalidad mensual administrada.</p>
             </div>
-          ))}
 
-          <div className="tier-note">
-            <b>Consideraciones de alcance</b>
-            <p>{packageData.note}</p>
-            <small>Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto. El precio final se define tras el diagnóstico.</small>
-          </div>
-        </section>
+            <div className="offer-grid">
+              {displayCards.map((tier, index) => (
+                <article className="offer-card" key={`${tier.title}-${index}`}>
+                  <span className="offer-index">{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{tier.title}</h3>
+
+                  <div className="cash-price">
+                    <small>PAGO DE CONTADO</small>
+                    <strong>{tier.price} <i>MXN</i></strong>
+                  </div>
+
+                  <div className="cash-price" style={{ marginTop: 8 }}>
+                    <small>INSTALACIÓN</small>
+                    <strong>{index < 3 ? 'No incluida' : getInstallationFee(tier.title)}</strong>
+                  </div>
+
+                  {showFinancing && (
+                    <>
+                      <div className="monthly-option">
+                        <span>6 meses sin intereses</span>
+                        <b>{getFinancingAmount(tier.price, 6)} <small>MXN</small></b>
+                      </div>
+                      <div className="monthly-option">
+                        <span>12 meses sin intereses</span>
+                        <b>{getFinancingAmount(tier.price, 12)} <small>MXN</small></b>
+                      </div>
+                      <div className="monthly-option">
+                        <span>24 meses sin intereses</span>
+                        <b>{getFinancingAmount(tier.price, 24)} <small>MXN</small></b>
+                      </div>
+                    </>
+                  )}
+
+                  <p>{tier.note}</p>
+
+                  {!isMarketingService && (
+                    <div className="monthly-option unavailable">
+                      <span>PLAN MENSUAL</span>
+                      <b>{getMonthlyPlanValue(tier.price)} <small>MXN</small></b>
+                      <small style={{ display: 'block', marginTop: 8, color: '#5f5f5f', lineHeight: 1.5 }}>{monthlyPlanNotice}</small>
+                    </div>
+                  )}
+
+                  <Link
+                    className="pill dark cash-link"
+                    href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}
+                  >
+                    Cotizar ahora
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className="service-price-detail wide-tier-grid">
+            <div className="tier-header">
+              <span className="eyebrow">OPCIONES DE SERVICIO</span>
+              <h2>Elige tu nivel</h2>
+            </div>
+
+            {displayCards.map((tier, index) => (
+              <div key={`${tier.title}-${index}`} className={index === 1 || index === 4 ? 'tier-card featured' : 'tier-card'}>
+                <div className="tier-badge">{tier.title}</div>
+                <h3>{tier.title}</h3>
+                <strong>{tier.price} <small>MXN</small></strong>
+                {showInstallation && (index < 2 || (index >= 3 && index < 5) ? (
+                  <div className="tier-monthly" style={{ marginTop: 10 }}>
+                    <span>Instalación + configuración inicial</span>
+                    <b>{getInstallationFee(tier.title)} <small>MXN</small></b>
+                  </div>
+                ) : (
+                  <div className="tier-monthly" style={{ marginTop: 10 }}>
+                    <span>Instalación + configuración inicial</span>
+                    <b>Incluida</b>
+                  </div>
+                ))}
+                {showFinancing && <>
+                  <div className="tier-monthly">
+                    <span>6 meses sin intereses</span>
+                    <b>{getFinancingAmount(tier.price, 6)} <small>MXN</small></b>
+                  </div>
+                  <div className="tier-monthly">
+                    <span>12 meses sin intereses</span>
+                    <b>{getFinancingAmount(tier.price, 12)} <small>MXN</small></b>
+                  </div>
+                  <div className="tier-monthly">
+                    <span>24 meses sin intereses</span>
+                    <b>{getFinancingAmount(tier.price, 24)} <small>MXN</small></b>
+                  </div>
+                </>}
+                <p>{tier.note}</p>
+                {!isMarketingService && (
+                  <div className="tier-monthly">
+                    <span>Mensual</span>
+                    <b>{getMonthlyPlanValue(tier.price)} <small>MXN / mes</small></b>
+                    <small style={{ display: 'block', marginTop: 8, color: '#5f5f5f', lineHeight: 1.5 }}>{monthlyPlanNotice}</small>
+                  </div>
+                )}
+                <Link
+                  className={index === 1 || index === 4 ? 'pill dark' : 'pill ghost'}
+                  href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}
+                >
+                  Seleccionar
+                </Link>
+              </div>
+            ))}
+
+            <div className="tier-note">
+              <b>Consideraciones de alcance</b>
+              <p>{packageData.note}</p>
+              <small>Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto. El precio final se define tras el diagnóstico.</small>
+            </div>
+          </section>
+        )
       )}
 
       <section className="cta">

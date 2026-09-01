@@ -4,36 +4,13 @@ import {Menu, X} from 'lucide-react';
 import {usePathname} from 'next/navigation';
 import {useState} from 'react';
 
-const navGroups = [
-  {
-    label: 'Marketing',
-    href: '/marketing',
-    links: [
-      ['Explorar marketing', '/marketing'],
-      ['Contenido', '/services/content'],
-      ['Publicidad digital', '/services/google-ads'],
-      ['Ecommerce', '/services/ecommerce'],
-      ['Social media', '/services/social-media'],
-      ['SEO', '/services/seo'],
-      ['Branding', '/services/branding'],
-      ['Influencers', '/services/influencer-marketing'],
-      ['TikTok Shop', '/services/tiktok'],
-      ['AI for Business', '/services/artificial-intelligence']
-    ]
-  },
-  {
-    label: 'Software',
-    href: '/software',
-    links: [
-      ['Explorar software', '/software'],
-      ['Desarrollo web', '/services/web-development'],
-      ['Software & Apps', '/services/custom-software'],
-      ['Automatización', '/services/automation'],
-      ['AI para negocio', '/services/artificial-intelligence'],
-      ['Integraciones', '/services/custom-software'],
-      ['Dashboards', '/services/custom-software']
-    ]
-  }
+const navLinks = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Marketing', href: '/marketing' },
+  { label: 'Software', href: '/software' },
+  { label: 'Planes', href: '/pricing' },
+  { label: 'Portafolio', href: '/portfolio' },
+  { label: 'Contáctanos', href: '/contact' }
 ];
 
 const techServiceSlugs = new Set([
@@ -69,22 +46,9 @@ export function Navbar(){
       </Link>
 
       <nav className="desktop nav-menu">
-        <Link href="/" className="nav-link">Inicio</Link>
-
-        {navGroups.map((group) => (
-          <div className="nav-group" key={group.label}>
-            <Link href={group.href} className="nav-link">{group.label}</Link>
-            <div className="nav-submenu">
-              {group.links.map(([label, href]) => (
-                <Link key={label} href={href}>{label}</Link>
-              ))}
-            </div>
-          </div>
+        {navLinks.map((item) => (
+          <Link key={item.href} href={item.href} className="nav-link">{item.label}</Link>
         ))}
-
-        <Link href="/pricing" className="nav-link">Planes</Link>
-        <Link href="/portfolio" className="nav-link">Portafolio</Link>
-        <Link href="/contact" className="nav-link">Contáctanos</Link>
       </nav>
 
       <Link className="pill dark desktop" href="/contact">Cotizar proyecto</Link>
@@ -95,20 +59,9 @@ export function Navbar(){
 
       {open && (
         <div className="mobile-panel">
-          <Link onClick={() => setOpen(false)} href="/" className="nav-link">Inicio</Link>
-
-          {navGroups.map((group) => (
-            <div className="mobile-group" key={group.label}>
-              <span className="nav-label">{group.label}</span>
-              {group.links.map(([label, href]) => (
-                <Link onClick={() => setOpen(false)} key={label} href={href}>{label}</Link>
-              ))}
-            </div>
+          {navLinks.map((item) => (
+            <Link key={item.href} onClick={() => setOpen(false)} href={item.href} className="nav-link">{item.label}</Link>
           ))}
-
-          <Link onClick={() => setOpen(false)} href="/pricing" className="nav-link">Planes</Link>
-          <Link onClick={() => setOpen(false)} href="/portfolio" className="nav-link">Portafolio</Link>
-          <Link onClick={() => setOpen(false)} href="/contact" className="nav-link">Contáctanos</Link>
           <Link className="pill dark" href="/contact">Cotizar proyecto</Link>
         </div>
       )}
