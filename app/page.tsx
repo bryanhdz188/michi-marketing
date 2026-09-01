@@ -6,8 +6,24 @@ const softwarePreview = ['Desarrollo web','Software & Apps','Automatización','A
 export default function Home(){return <main>
  <section className="hero"><div className="hero-copy"><span className="eyebrow">AGENCIA CREATIVA + TECH · MÉXICO</span><h1>Marketing que hace <em>crecer</em> tu negocio.</h1><p>Diseño, tecnología, publicidad y contenido trabajando juntos para convertir ideas en negocios digitales.</p><div className="actions"><Link className="pill dark" href="/contact">Cotiza tu proyecto →</Link><Link className="pill ghost" href="#servicios">Explorar servicios</Link></div></div><div className="hero-visual"><Image src="/images/michi-hero.png" alt="Michi, gato 3D, trabajando en marketing digital frente a una computadora" fill priority sizes="(max-width: 900px) 125vw, 64vw"/></div></section>
  <section className="service-choice" aria-labelledby="service-choice-title"><div className="choice-intro"><span className="eyebrow">ELIGE POR DÓNDE EMPEZAR</span><h2 id="service-choice-title">¿Qué necesita tu negocio?</h2></div><div className="choice-grid">
-   <details className="choice-card creative" open><summary className="choice-summary"><div className="choice-top"><span>01</span><i>↗</i></div><div><h3>Michi<br/>Marketing</h3><p>Marca, contenido, redes, campañas y posicionamiento.</p></div><b>Ver preview de servicios</b></summary><div className="preview-list">{marketingPreview.map(item=><span key={item}>{item}</span>)}</div><div className="preview-actions"><Link href="/marketing">Explorar marketing</Link></div></details>
-   <details className="choice-card technology" open><summary className="choice-summary"><div className="choice-top"><span>02</span><i>↗</i></div><div><h3>Michi<br/>TECH</h3><p>Software, apps, automatización, datos e inteligencia artificial.</p></div><b>Ver preview de servicios</b></summary><div className="preview-list">{softwarePreview.map(item=><span key={item}>{item}</span>)}</div><div className="preview-actions"><Link href="/software">Explorar tecnología</Link></div></details>
+   <div className="choice-card creative">
+     <Link href="/marketing" className="choice-summary">
+       <div className="choice-top"><span>01</span><i>↗</i></div>
+       <div><h3>Michi<br/>Marketing</h3><p>Marca, contenido, redes, campañas y posicionamiento.</p></div>
+       <b>Ver preview de servicios</b>
+     </Link>
+     <div className="preview-list">{marketingPreview.map(item=><span key={item}>{item}</span>)}</div>
+     <div className="preview-actions"><Link href="/marketing">Explorar marketing</Link></div>
+   </div>
+   <div className="choice-card technology">
+     <Link href="/software" className="choice-summary">
+       <div className="choice-top"><span>02</span><i>↗</i></div>
+       <div><h3>Michi<br/>TECH</h3><p>Software, apps, automatización, datos e inteligencia artificial.</p></div>
+       <b>Ver preview de servicios</b>
+     </Link>
+     <div className="preview-list">{softwarePreview.map(item=><span key={item}>{item}</span>)}</div>
+     <div className="preview-actions"><Link href="/software">Explorar tecnología</Link></div>
+   </div>
  </div></section>
  <div className="capabilities"><span>Estrategia</span><i/><span>Creatividad</span><i/><span>Tecnología</span><i/><span>Crecimiento</span></div>
  <section className="manifesto"><Reveal><h2>Todo lo que tu marca necesita. <span>En un solo lugar.</span></h2><div className="michi-joke">No seas alérgico a los gatos. Déjanos ayudarte. 🐱</div></Reveal></section>
