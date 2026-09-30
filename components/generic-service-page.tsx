@@ -1,5 +1,7 @@
 ﻿import Link from 'next/link';
 import type { Service } from '@/types';
+import { WhatsAppButton } from '@/components/whatsapp-button';
+import { ServiceInquiryForm } from '@/components/service-inquiry-form';
 
 const plans: Record<string, {
   starter: { title: string; price: string; monthly: string; note: string };
@@ -455,13 +457,9 @@ export function GenericServicePage({ service: s }: { service: Service }) {
         <span className="eyebrow">{s.kicker.toUpperCase()}</span>
         <h1>{s.headline}</h1>
         <p>{s.description}</p>
-        <div className="service-start-price">
-          <small>{isMarketingService ? 'DESDE' : 'PROYECTOS DESDE'}</small>
-          <strong>{isMarketingService ? packageData.starter.price : packageData.starter.price} <i>MXN</i></strong>
-        </div>
         <div className="actions">
-          <Link className="pill dark" href={'/contact?service=' + encodeURIComponent(s.title)}>Cotizar este servicio →</Link>
-          <Link className="pill ghost" href="/pricing">Ver todos los precios</Link>
+          <WhatsAppButton service={s.title}>Contactar por WhatsApp</WhatsAppButton>
+          <Link className="pill ghost" href="#cotizar">Armar mi solución</Link>
         </div>
       </section>
 
@@ -483,7 +481,9 @@ export function GenericServicePage({ service: s }: { service: Service }) {
         </div>
       </section>
 
-      {s.slug === 'content' && (
+      <ServiceInquiryForm service={s.title} slug={s.slug} options={s.items} />
+
+      {false && s.slug === 'content' && (
         <section className="section">
           <div className="section-head">
             <div>
@@ -503,14 +503,14 @@ export function GenericServicePage({ service: s }: { service: Service }) {
                 <div className="tier-badge">{variant.title}</div>
                 <h3>{variant.title}</h3>
                 <p>{variant.text}</p>
-                <Link className="pill ghost" href={variant.href}>Ver paquetes →</Link>
+                <Link className="pill ghost" href={variant.href}>Ver opciones →</Link>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {s.slug === 'content' && (
+      {false && s.slug === 'content' && (
         <>
           {[
             { id: 'fotografia', label: 'Fotografía', packages: contentPackages.fotografia },
@@ -527,20 +527,13 @@ export function GenericServicePage({ service: s }: { service: Service }) {
                 <div key={`${group.id}-${tier.title}-${index}`} className={index === 1 ? 'tier-card featured' : 'tier-card'}>
                   <div className="tier-badge">{tier.title}</div>
                   <h3>{tier.title}</h3>
-                  <strong>{tier.price} <small>MXN</small></strong>
                   <p>{tier.note}</p>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: '8px', color: '#666', lineHeight: 1.6 }}>
                     {tier.items.map((item) => (
                       <li key={item}>• {item}</li>
                     ))}
                   </ul>
-                  {!isMarketingService && (
-                    <div className="tier-monthly">
-                      <span>Mensual</span>
-                      <b>{tier.monthly} <small>MXN / mes</small></b>
-                    </div>
-                  )}
-                  <Link className={index === 1 ? 'pill dark' : 'pill ghost'} href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}>Seleccionar</Link>
+                  <WhatsAppButton className={index === 1 ? 'pill dark' : 'pill ghost'} service={s.title} plan={tier.title}>Contactar por WhatsApp</WhatsAppButton>
                 </div>
               ))}
             </section>
@@ -548,7 +541,7 @@ export function GenericServicePage({ service: s }: { service: Service }) {
         </>
       )}
 
-      {s.slug !== 'content' && (
+      {false && s.slug !== 'content' && (
         isSoftwareService ? (
           <section className="section">
             <div className="section-head">
@@ -565,49 +558,14 @@ export function GenericServicePage({ service: s }: { service: Service }) {
                   <span className="offer-index">{String(index + 1).padStart(2, '0')}</span>
                   <h3>{tier.title}</h3>
 
-                  <div className="cash-price">
-                    <small>PAGO DE CONTADO</small>
-                    <strong>{tier.price} <i>MXN</i></strong>
-                  </div>
-
-                  <div className="cash-price" style={{ marginTop: 8 }}>
-                    <small>INSTALACIÓN</small>
-                    <strong>{index < 3 ? 'No incluida' : getInstallationFee(tier.title)}</strong>
-                  </div>
-
-                  {showFinancing && (
-                    <>
-                      <div className="monthly-option">
-                        <span>6 meses sin intereses</span>
-                        <b>{getFinancingAmount(tier.price, 6)} <small>MXN</small></b>
-                      </div>
-                      <div className="monthly-option">
-                        <span>12 meses sin intereses</span>
-                        <b>{getFinancingAmount(tier.price, 12)} <small>MXN</small></b>
-                      </div>
-                      <div className="monthly-option">
-                        <span>24 meses sin intereses</span>
-                        <b>{getFinancingAmount(tier.price, 24)} <small>MXN</small></b>
-                      </div>
-                    </>
-                  )}
-
                   <p>{tier.note}</p>
-
-                  {!isMarketingService && (
-                    <div className="monthly-option unavailable">
-                      <span>PLAN MENSUAL</span>
-                      <b>{getMonthlyPlanValue(tier.price)} <small>MXN</small></b>
-                      <small style={{ display: 'block', marginTop: 8, color: '#5f5f5f', lineHeight: 1.5 }}>{monthlyPlanNotice}</small>
-                    </div>
-                  )}
-
-                  <Link
+                  <WhatsAppButton
                     className="pill dark cash-link"
-                    href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}
+                    service={s.title}
+                    plan={tier.title}
                   >
-                    Cotizar ahora
-                  </Link>
+                    Contactar por WhatsApp
+                  </WhatsAppButton>
                 </article>
               ))}
             </div>
@@ -623,53 +581,21 @@ export function GenericServicePage({ service: s }: { service: Service }) {
               <div key={`${tier.title}-${index}`} className={index === 1 || index === 4 ? 'tier-card featured' : 'tier-card'}>
                 <div className="tier-badge">{tier.title}</div>
                 <h3>{tier.title}</h3>
-                <strong>{tier.price} <small>MXN</small></strong>
-                {showInstallation && (index < 2 || (index >= 3 && index < 5) ? (
-                  <div className="tier-monthly" style={{ marginTop: 10 }}>
-                    <span>Instalación + configuración inicial</span>
-                    <b>{getInstallationFee(tier.title)} <small>MXN</small></b>
-                  </div>
-                ) : (
-                  <div className="tier-monthly" style={{ marginTop: 10 }}>
-                    <span>Instalación + configuración inicial</span>
-                    <b>Incluida</b>
-                  </div>
-                ))}
-                {showFinancing && <>
-                  <div className="tier-monthly">
-                    <span>6 meses sin intereses</span>
-                    <b>{getFinancingAmount(tier.price, 6)} <small>MXN</small></b>
-                  </div>
-                  <div className="tier-monthly">
-                    <span>12 meses sin intereses</span>
-                    <b>{getFinancingAmount(tier.price, 12)} <small>MXN</small></b>
-                  </div>
-                  <div className="tier-monthly">
-                    <span>24 meses sin intereses</span>
-                    <b>{getFinancingAmount(tier.price, 24)} <small>MXN</small></b>
-                  </div>
-                </>}
                 <p>{tier.note}</p>
-                {!isMarketingService && (
-                  <div className="tier-monthly">
-                    <span>Mensual</span>
-                    <b>{getMonthlyPlanValue(tier.price)} <small>MXN / mes</small></b>
-                    <small style={{ display: 'block', marginTop: 8, color: '#5f5f5f', lineHeight: 1.5 }}>{monthlyPlanNotice}</small>
-                  </div>
-                )}
-                <Link
+                <WhatsAppButton
                   className={index === 1 || index === 4 ? 'pill dark' : 'pill ghost'}
-                  href={'/contact?service=' + encodeURIComponent(s.title) + '&plan=' + encodeURIComponent(tier.title)}
+                  service={s.title}
+                  plan={tier.title}
                 >
-                  Seleccionar
-                </Link>
+                  Contactar por WhatsApp
+                </WhatsAppButton>
               </div>
             ))}
 
             <div className="tier-note">
               <b>Consideraciones de alcance</b>
               <p>{packageData.note}</p>
-              <small>Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto. El precio final se define tras el diagnóstico.</small>
+              <small>Todo es personalizable según los procesos del servicio, la operación del negocio y la complejidad real del proyecto. Escríbenos para recibir una propuesta.</small>
             </div>
           </section>
         )

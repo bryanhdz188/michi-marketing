@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {Menu, X} from 'lucide-react';
+import {Cat, Menu, X} from 'lucide-react';
 import {usePathname} from 'next/navigation';
 import {useState} from 'react';
 
@@ -8,7 +8,6 @@ const navLinks = [
   { label: 'Inicio', href: '/' },
   { label: 'Marketing', href: '/marketing' },
   { label: 'Software', href: '/software' },
-  { label: 'Planes', href: '/pricing' },
   { label: 'Portafolio', href: '/portfolio' },
   { label: 'Contáctanos', href: '/contact' }
 ];
@@ -35,14 +34,15 @@ export function Navbar(){
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isTech = pathname === '/software' || pathname.startsWith('/software/') || Array.from(techServiceSlugs).some((slug) => pathname.startsWith(`/services/${slug}`));
-  const isMarketing = !isTech && (pathname === '/' || pathname === '/marketing' || pathname.startsWith('/marketing/') || pathname.startsWith('/services/') || pathname === '/pricing' || pathname === '/portfolio' || pathname === '/contact' || pathname.startsWith('/contact/') || pathname.startsWith('/business') || pathname.startsWith('/careers'));
+  const isMarketing = !isTech && (pathname === '/' || pathname === '/marketing' || pathname.startsWith('/marketing/') || pathname.startsWith('/services/') || pathname === '/portfolio' || pathname === '/contact' || pathname.startsWith('/contact/') || pathname.startsWith('/business') || pathname.startsWith('/careers'));
   const brandLabel = isTech ? 'MICHI TECH' : 'MICHI MARKETING';
   const brandHref = isTech ? '/software' : '/marketing';
 
   return (
     <header className="nav">
       <Link href={brandHref} className={isTech ? 'brand tech' : 'brand'} aria-label={isTech ? 'Michi Tech inicio' : 'Michi Marketing inicio'}>
-        <span className="brand-dot">●</span> {brandLabel}
+        <span className="brand-mark" aria-hidden="true"><Cat strokeWidth={2.25}/></span>
+        <span>{brandLabel}</span>
       </Link>
 
       <nav className="desktop nav-menu">
@@ -68,4 +68,3 @@ export function Navbar(){
     </header>
   );
 }
-
